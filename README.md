@@ -29,14 +29,17 @@ The laundry room had no way to know whether a machine was free. Students walked 
 
 ## Accounts
 
-The first time the server runs it creates one warden account:
+The first time the server runs it creates one warden account and one demo student:
 
 | Role | ID | Password |
 | --- | --- | --- |
 | Warden | `WARDEN` | `warden123` |
+| Student (demo) | `1BI23CS001` | `secret123` |
 | Hostel code (for student sign-up) | — | `BIT2026` |
 
 > Change these before sharing the link. See [Configuration](#configuration).
+>
+> The demo student is recreated automatically whenever the data file is empty, so the live demo always has an account to log in with. Set `DEMO_STUDENT=0` to turn this off.
 
 Wardens can log in through the same form and get the extra **Warden controls** section at the bottom of the page.
 
@@ -110,6 +113,8 @@ All settings are optional environment variables:
 | `DATA_DIR` | project folder | Where `data.json` is stored (use a mounted disk in production) |
 | `HOSTEL_CODE` | `BIT2026` | Code a student must enter to create an account |
 | `WARDEN_PASSWORD` | `warden123` | Password for the `WARDEN` account (first run only) |
+| `DEMO_STUDENT` | on | Set to `0` to skip the demo student account |
+| `DEMO_USN` / `DEMO_PASSWORD` | `1BI23CS001` / `secret123` | Credentials of the demo student |
 
 ```powershell
 # PowerShell example

@@ -39,6 +39,9 @@ const SESSION_DAYS = 7;
 const HOSTEL_CODE = (process.env.HOSTEL_CODE || 'BIT2026').toUpperCase();
 const WARDEN_ID = 'WARDEN';
 const WARDEN_PASSWORD = process.env.WARDEN_PASSWORD || 'warden123';
+const DEMO_STUDENT = process.env.DEMO_STUDENT !== '0';
+const DEMO_USN = process.env.DEMO_USN || '1BI23CS001';
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'secret123';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -112,6 +115,7 @@ function loadDb() {
   }
   prune();
   ensureWarden();
+  ensureDemoStudent();
 }
 
 function prune() {
@@ -172,6 +176,28 @@ function ensureWarden() {
     room: 'Warden Office',
     role: 'warden',
     pass: hashPassword(WARDEN_PASSWORD),
+    at: Date.now()
+  };
+  saveDb();
+}
+
+/**
+ * A ready-made student account so the live demo always has someone to log in
+ * with — even on hosts where the disk is wiped on every restart.
+ * Disable with DEMO_STUDENT=0.
+ */
+function ensureDemoStudent() {
+  if (!DEMO_STUDENT) return;
+  const exists = Object.values(db.users).some((u) => u.usn === DEMO_USN);
+  if (exists) return;
+  const id = crypto.randomUUID();
+  db.users[id] = {
+    id,
+    usn: DEMO_USN,
+    name: 'Amit Kumar',
+    room: 'A-204',
+    role: 'student',
+    pass: hashPassword(DEMO_PASSWORD),
     at: Date.now()
   };
   saveDb();
@@ -725,6 +751,7 @@ function listen(port, attempt = 0) {
     for (const ip of lanAddresses()) console.log(`  Network: http://${ip}:${port}   (same Wi-Fi)`);
     console.log('');
     console.log(`  Warden login:  ${WARDEN_ID} / ${WARDEN_PASSWORD}`);
+    if (DEMO_STUDENT) console.log(`  Student login: ${DEMO_USN} / ${DEMO_PASSWORD}`);
     console.log(`  Hostel code:   ${HOSTEL_CODE}`);
     console.log('');
     console.log('  Press Ctrl+C to stop.');
