@@ -1,0 +1,23 @@
+{
+  "name": "bit-laundry-slot-booking",
+  "version": "1.0.0",
+  "description": "Live laundry slot booking system for BIT — two machines, hourly slots, real-time status and an automatic waitlist.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js --open"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "laundry",
+    "slot-booking",
+    "queue",
+    "nodejs",
+    "vanilla-javascript",
+    "college-project"
+  ],
+  "author": "Amit Kumar",
+  "license": "MIT"
+}
