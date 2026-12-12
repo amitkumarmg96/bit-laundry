@@ -101,32 +101,42 @@ You get a stable address like `https://bit-laundry.onrender.com`.
 
 ### Step 1 — Put the code on GitHub
 
+The project already lives at <https://github.com/amitkumarmg96/bit-laundry>. To do it again from scratch:
+
 1. Create a free account at <https://github.com>.
-2. Click **New repository**, name it `bit-laundry`, keep it **Public**, click **Create**.
-3. On the empty repo page click **uploading an existing file**.
-4. Drag in everything inside your `laundry-booking` folder:
-   - `server.js`
-   - `package.json`
-   - the whole `public` folder
-   - the whole `docs` folder (screenshots for the README)
+2. Click **New repository**, name it `bit-laundry`, keep it **Public**.
+3. Leave **Add a README**, **.gitignore** and **license** unticked, then click **Create repository**.
+4. On the empty repo page click **uploading an existing file**.
+5. Drag in everything inside your `laundry-booking` folder **except** `data.json`:
+   - `server.js`, `package.json`, `render.yaml`, `start.bat`
    - `README.md`, `DEPLOY.md`, `LICENSE`, `.gitignore`
-5. **Do not upload `data.json`** — it contains test accounts. (The `.gitignore` already excludes it.)
+   - the whole `public`, `docs` and `presentation` folders
 6. Click **Commit changes**.
+
+> `data.json` holds test accounts and is excluded by `.gitignore`.
 
 ### Step 2 — Deploy on Render
 
+**Easy way — let Render read `render.yaml`:**
+
 1. Go to <https://render.com> and sign up with GitHub.
-2. Click **New +** → **Web Service**.
-3. Choose your `bit-laundry` repository.
-4. Fill in:
+2. Click **New +** → **Blueprint**.
+3. Pick the `bit-laundry` repository → **Connect**.
+4. Render shows a service named `bit-laundry`; it asks for `WARDEN_PASSWORD` and `HOSTEL_CODE` — type your own values.
+5. Click **Apply**. Wait for the log to say `BIT Hostel Laundry Slot Booking is running`.
+
+**Manual way:**
+
+1. Click **New +** → **Web Service** → choose `bit-laundry`.
+2. Fill in:
    - **Name:** `bit-laundry` (this becomes part of the URL)
    - **Runtime:** `Node`
    - **Build Command:** leave empty
    - **Start Command:** `node server.js`
    - **Instance Type:** `Free`
-5. Open **Environment** and add `WARDEN_PASSWORD` and `HOSTEL_CODE` with your own values.
-6. Click **Create Web Service** and wait for the log to say `BIT Hostel Laundry Slot Booking is running`.
-7. Your link appears at the top: `https://bit-laundry.onrender.com`.
+3. Open **Environment** and add `WARDEN_PASSWORD` and `HOSTEL_CODE` with your own values.
+4. Click **Create Web Service** and wait for the log to say `BIT Hostel Laundry Slot Booking is running`.
+5. Your link appears at the top: `https://bit-laundry.onrender.com`.
 
 ### Important limitation
 

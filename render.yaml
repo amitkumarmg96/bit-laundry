@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: bit-laundry
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: ""
+    startCommand: node server.js
+    envVars:
+      - key: WARDEN_PASSWORD
+        sync: false
+      - key: HOSTEL_CODE
+        sync: false

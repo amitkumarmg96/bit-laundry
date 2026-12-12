@@ -93,6 +93,7 @@ laundry-booking/
 │   └── app.js           # Auth, rendering, booking flow, alerts, polling
 ├── docs/                # Screenshots for this README
 ├── presentation/        # Beginner-friendly PPT (and the script that builds it)
+├── render.yaml          # One-click Render blueprint
 ├── data.json            # Created at runtime (not committed)
 ├── start.bat            # Windows one-click start
 ├── DEPLOY.md            # Step-by-step hosting guide
@@ -132,7 +133,9 @@ python presentation/build_ppt.py
 
 ## Deployment
 
-See **[DEPLOY.md](DEPLOY.md)** for the full walkthrough (Render, Railway, Cloudflare Tunnel, custom domain).
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/amitkumarmg96/bit-laundry)
+
+See **[DEPLOY.md](DEPLOY.md)** for the full walkthrough (Render, Railway, Cloudflare Tunnel, custom domain). The included `render.yaml` sets up the web service; you only type the warden password and hostel code.
 
 > On Render's free plan the disk is temporary, so accounts and bookings reset when the service restarts. Use a persistent volume for production use.
 
