@@ -119,7 +119,7 @@ function loadDb() {
   }
   prune();
   ensureWarden();
-  ensureDemoStudent();
+  ensureDemoStudents();
 }
 
 function prune() {
@@ -186,25 +186,41 @@ function ensureWarden() {
 }
 
 /**
- * A ready-made student account so the live demo always has someone to log in
+ * Ready-made student accounts so the live demo always has people to log in
  * with — even on hosts where the disk is wiped on every restart.
- * Disable with DEMO_STUDENT=0.
+ * Disable all of them with DEMO_STUDENT=0.
  */
-function ensureDemoStudent() {
+function demoStudents() {
+  return [
+    { usn: DEMO_USN, name: 'Amit Kumar', room: 'A-204', password: DEMO_PASSWORD },
+    { usn: '1BI23CS002', name: 'Riya Sharma', room: 'B-101', password: 'riya1234' },
+    { usn: '1BI23CS003', name: 'Karan Mehta', room: 'A-112', password: 'karan1234' },
+    { usn: '1BI23CS004', name: 'Sneha Rao', room: 'C-305', password: 'sneha1234' },
+    { usn: '1BI23CS005', name: 'Arjun Nair', room: 'B-210', password: 'arjun1234' }
+  ];
+}
+
+function ensureDemoStudents() {
   if (!DEMO_STUDENT) return;
-  const exists = Object.values(db.users).some((u) => u.usn === DEMO_USN);
-  if (exists) return;
-  const id = crypto.randomUUID();
-  db.users[id] = {
-    id,
-    usn: DEMO_USN,
-    name: 'Amit Kumar',
-    room: 'A-204',
-    role: 'student',
-    pass: hashPassword(DEMO_PASSWORD),
-    at: Date.now()
-  };
-  saveDb();
+  let changed = false;
+
+  for (const student of demoStudents()) {
+    const exists = Object.values(db.users).some((u) => u.usn === student.usn);
+    if (exists) continue;
+    const id = crypto.randomUUID();
+    db.users[id] = {
+      id,
+      usn: student.usn,
+      name: student.name,
+      room: student.room,
+      role: 'student',
+      pass: hashPassword(student.password),
+      at: Date.now()
+    };
+    changed = true;
+  }
+
+  if (changed) saveDb();
 }
 
 function parseCookies(req) {
@@ -833,9 +849,12 @@ function listen(port, attempt = 0) {
     for (const ip of lanAddresses()) console.log(`  Network: http://${ip}:${port}   (same Wi-Fi)`);
     console.log('');
     console.log(`  Warden login:  ${WARDEN_ID} / ${WARDEN_PASSWORD}`);
-    if (DEMO_STUDENT) console.log(`  Student login: ${DEMO_USN} / ${DEMO_PASSWORD}`);
+    if (DEMO_STUDENT) {
+      console.log('  Student logins:');
+      for (const s of demoStudents()) console.log(`    ${s.usn} / ${s.password}   ${s.name}, room ${s.room}`);
+    }
     console.log(`  Hostel code:   ${HOSTEL_CODE}`);
-    console.log(`  Quota:         ${WEEKLY_LIMIT} washes/week · ${DAILY_LIMIT}/day`);
+    console.log(`  Quota:         ${WEEKLY_LIMIT} washes/week | ${DAILY_LIMIT}/day`);
     console.log('');
     console.log('  Press Ctrl+C to stop.');
     console.log('');

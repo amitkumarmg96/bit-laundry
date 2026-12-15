@@ -43,17 +43,21 @@ The quota is enforced on the server, so it cannot be bypassed with browser trick
 
 ## Accounts
 
-The first time the server runs it creates one warden account and one demo student:
+The first time the server runs it creates one warden account and five demo students, so you can show several people logged in at once:
 
-| Role | ID | Password |
-| --- | --- | --- |
-| Warden | `WARDEN` | `warden123` |
-| Student (demo) | `1BI23CS001` | `secret123` |
-| Hostel code (for student sign-up) | — | `BIT2026` |
+| Role | ID | Password | Name / room |
+| --- | --- | --- | --- |
+| Warden | `WARDEN` | `warden123` | Hostel Warden |
+| Student 1 | `1BI23CS001` | `secret123` | Amit Kumar · A-204 |
+| Student 2 | `1BI23CS002` | `riya1234` | Riya Sharma · B-101 |
+| Student 3 | `1BI23CS003` | `karan1234` | Karan Mehta · A-112 |
+| Student 4 | `1BI23CS004` | `sneha1234` | Sneha Rao · C-305 |
+| Student 5 | `1BI23CS005` | `arjun1234` | Arjun Nair · B-210 |
+| Hostel code (for student sign-up) | — | `BIT2026` | — |
 
 > Change these before sharing the link. See [Configuration](#configuration).
 >
-> The demo student is recreated automatically whenever the data file is empty, so the live demo always has an account to log in with. Set `DEMO_STUDENT=0` to turn this off.
+> Demo students are recreated automatically whenever the data file is empty, so the live demo always has accounts to log in with. Set `DEMO_STUDENT=0` to turn this off.
 
 Wardens can log in through the same form and get the extra **Warden controls** section at the bottom of the page.
 
