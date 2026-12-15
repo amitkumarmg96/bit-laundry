@@ -35,7 +35,11 @@ node server.js
 2. Add:
    - `WARDEN_PASSWORD` — your new warden password
    - `HOSTEL_CODE` — the code you will tell students
-3. Save. The service restarts automatically.
+   - `TZ` — `Asia/Kolkata` (so dates and slot times match hostel time, not UTC)
+3. Optional quota settings:
+   - `WEEKLY_LIMIT` — washes per student per week (default `3`)
+   - `DAILY_LIMIT` — washes per student per day (default `1`, which also stops anyone booking both machines at the same time)
+4. Save. The service restarts automatically.
 
 > The warden password is only read when the warden account is created. If you already have a `data.json`, delete it once (see the last section) so the new password is used.
 

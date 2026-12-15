@@ -378,7 +378,7 @@ def slide_rules(prs):
         ("Cancel with password", "Nobody can cancel a booking that is not theirs."),
         ("Waitlist moves up", "A cancellation promotes the first person in line."),
         ("Wardens can step in", "They may move or delete a booking when a student is unavailable."),
-        ("The clock decides", "When an hour ends, the slot closes. No stale bookings."),
+        ("3 per week, 1 per day", "A fair-share quota stops one student from hogging both machines."),
     ]
 
     for i, (head, body) in enumerate(rules):

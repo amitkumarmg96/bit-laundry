@@ -8,6 +8,8 @@ services:
     buildCommand: ""
     startCommand: node server.js
     envVars:
+      - key: TZ
+        value: Asia/Kolkata
       - key: WARDEN_PASSWORD
         sync: false
       - key: HOSTEL_CODE

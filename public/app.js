@@ -495,10 +495,31 @@ async function loadDate(date, manual = false, silent = false) {
 
 function applyState(state) {
   store.state = state;
+  renderQuota(state);
   renderMachines(state);
   renderOrders(state);
   renderSchedule(state);
   renderMine(state);
+}
+
+/* =========================================================
+   FAIR-USE QUOTA CHIP
+   ========================================================= */
+
+function renderQuota(state) {
+  const chip = $('#quotaChip');
+  if (!chip) return;
+
+  const q = state.quota;
+  if (!q || isWarden()) {
+    chip.hidden = true;
+    return;
+  }
+
+  chip.hidden = false;
+  chip.textContent = `${q.leftWeek} of ${q.weeklyLimit} washes left this week`;
+  chip.classList.toggle('is-empty', q.leftWeek === 0);
+  chip.title = `${q.weeklyLimit} washes per week, ${q.dailyLimit} per day. Week runs Mon ${q.weekStart} to Sun ${q.weekEnd}.`;
 }
 
 /* =========================================================
@@ -787,6 +808,18 @@ function queueBlock(slot) {
   </div>`;
 }
 
+function quotaNote() {
+  const q = store.state && store.state.quota;
+  if (!q || isWarden()) return '';
+  if (q.usedDay >= q.dailyLimit) {
+    return `<p class="hint quota-note">You already have a booking on this day — one wash per day.</p>`;
+  }
+  if (q.leftWeek === 0) {
+    return `<p class="hint quota-note">You have used all ${q.weeklyLimit} washes this week.</p>`;
+  }
+  return `<p class="hint quota-note">${q.leftWeek} of ${q.weeklyLimit} washes left this week.</p>`;
+}
+
 function modalBody(machine, slot) {
   if (slot.status === 'past') {
     return `<div class="status-line">This slot has already finished. Pick a later time.</div>
@@ -833,12 +866,14 @@ function modalBody(machine, slot) {
     return `<div class="status-line">Booked by <b>${esc(slot.booking.name)}</b>. Join the waitlist and you move up automatically if they cancel.</div>
       ${slot.queue.length ? queueBlock(slot) : ''}
       <button class="btn primary" type="button" data-join>Join the waitlist</button>
-      <p class="hint">You only get the slot if it is released.</p>`;
+      <p class="hint">You only get the slot if it is released.</p>
+      ${quotaNote()}`;
   }
 
   return `<div class="status-line">This slot is <b>free</b>. Book it and the machine is yours for one hour.</div>
     <button class="btn primary" type="button" data-book>Book this slot</button>
-    <p class="hint">One student per machine per hour. Cancel anytime — the waitlist moves up automatically.</p>`;
+    <p class="hint">One student per machine per hour. Cancel anytime — the waitlist moves up automatically.</p>
+    ${quotaNote()}`;
 }
 
 function bindModal(machine, slot) {

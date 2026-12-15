@@ -43,6 +43,10 @@ const DEMO_STUDENT = process.env.DEMO_STUDENT !== '0';
 const DEMO_USN = process.env.DEMO_USN || '1BI23CS001';
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'secret123';
 
+// Fair-use quota: nobody can hoard the machines.
+const WEEKLY_LIMIT = Math.max(1, Number(process.env.WEEKLY_LIMIT) || 3);
+const DAILY_LIMIT = Math.max(1, Number(process.env.DAILY_LIMIT) || 1);
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -331,6 +335,7 @@ function buildState(dateStr, user) {
     today,
     nowMin,
     now: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    quota: quotaFor(user, dateStr),
     machines
   };
 }
@@ -377,20 +382,91 @@ function findBookingKeyById(id) {
   return Object.keys(db.bookings).find((k) => db.bookings[k].id === id) || null;
 }
 
+/* ------------------------------------------------------------------ */
+/* Fair-use quota                                                      */
+/*   - WEEKLY_LIMIT washes per calendar week (Mon–Sun)                 */
+/*   - DAILY_LIMIT washes per day (default 1, so never two machines    */
+/*     at the same time)                                               */
+/* ------------------------------------------------------------------ */
+
+const prettyDate = (dateStr) =>
+  parseDateKey(dateStr).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+
+function weekBounds(dateStr) {
+  const d = parseDateKey(dateStr);
+  const offset = (d.getDay() + 6) % 7; // Monday = 0
+  const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - offset);
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+  return { start: dateKey(start), end: dateKey(end) };
+}
+
+function bookingsFor(userId, from, to) {
+  return Object.keys(db.bookings).filter((key) => {
+    const day = key.slice(0, 10);
+    return day >= from && day <= to && db.bookings[key].userId === userId;
+  });
+}
+
+function quotaFor(user, dateStr) {
+  const week = weekBounds(dateStr);
+  const usedWeek = user ? bookingsFor(user.id, week.start, week.end).length : 0;
+  const usedDay = user ? bookingsFor(user.id, dateStr, dateStr).length : 0;
+  return {
+    weekStart: week.start,
+    weekEnd: week.end,
+    weeklyLimit: WEEKLY_LIMIT,
+    dailyLimit: DAILY_LIMIT,
+    usedWeek,
+    usedDay,
+    leftWeek: Math.max(0, WEEKLY_LIMIT - usedWeek)
+  };
+}
+
+function quotaError(user, dateStr, time) {
+  if (!user || user.role === 'warden') return null;
+
+  const sameDay = bookingsFor(user.id, dateStr, dateStr);
+
+  if (sameDay.some((key) => key.split('|')[2] === time)) {
+    return 'You already have a machine booked at that exact time.';
+  }
+  if (sameDay.length >= DAILY_LIMIT) {
+    const extra = DAILY_LIMIT === 1 ? ' Only one wash per day.' : ` Only ${DAILY_LIMIT} washes per day.`;
+    return `You already have a booking on ${prettyDate(dateStr)}.${extra}`;
+  }
+
+  const week = weekBounds(dateStr);
+  if (bookingsFor(user.id, week.start, week.end).length >= WEEKLY_LIMIT) {
+    return `You have used all ${WEEKLY_LIMIT} washes for that week. Try again next week.`;
+  }
+  return null;
+}
+
 function promoteFromQueue(key) {
   const queue = db.queues[key] || [];
-  if (!queue.length) return null;
-  const next = queue.shift();
-  db.bookings[key] = {
-    id: next.id,
-    userId: next.userId,
-    name: next.name,
-    room: next.room || '',
-    at: Date.now(),
-    promoted: true
-  };
-  if (!queue.length) delete db.queues[key];
-  return next;
+  const date = key.slice(0, 10);
+  const time = key.split('|')[2];
+
+  while (queue.length) {
+    const next = queue.shift();
+    const user = db.users[next.userId];
+    // Skip anyone who has already used their daily/weekly quota.
+    if (user && quotaError(user, date, time)) continue;
+
+    db.bookings[key] = {
+      id: next.id,
+      userId: next.userId,
+      name: next.name,
+      room: next.room || '',
+      at: Date.now(),
+      promoted: true
+    };
+    if (!queue.length) delete db.queues[key];
+    return next;
+  }
+
+  delete db.queues[key];
+  return null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -446,6 +522,9 @@ function doBook(user, body) {
   const v = validateSlot(body);
   if (v.error) return { error: v.error };
 
+  const blocked = quotaError(user, v.date, v.time);
+  if (blocked) return { error: blocked };
+
   const key = slotKey(v.date, v.machine, v.time);
   if (db.bookings[key]) {
     return { error: 'That slot was just taken. Join the waitlist to be next.' };
@@ -465,6 +544,9 @@ function doBook(user, body) {
 function doJoinQueue(user, body) {
   const v = validateSlot(body);
   if (v.error) return { error: v.error };
+
+  const blocked = quotaError(user, v.date, v.time);
+  if (blocked) return { error: blocked };
 
   const key = slotKey(v.date, v.machine, v.time);
   if (!db.bookings[key]) return { error: 'That slot is free — you can book it directly.' };
@@ -753,6 +835,7 @@ function listen(port, attempt = 0) {
     console.log(`  Warden login:  ${WARDEN_ID} / ${WARDEN_PASSWORD}`);
     if (DEMO_STUDENT) console.log(`  Student login: ${DEMO_USN} / ${DEMO_PASSWORD}`);
     console.log(`  Hostel code:   ${HOSTEL_CODE}`);
+    console.log(`  Quota:         ${WEEKLY_LIMIT} washes/week · ${DAILY_LIMIT}/day`);
     console.log('');
     console.log('  Press Ctrl+C to stop.');
     console.log('');
